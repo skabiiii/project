@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santo Sandy — Portfolio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo" id="nav-logo"></div>
+  <ul class="nav-links">
+    <li><a href="#skills-section">Skills</a></li>
+    <li><a href="#projects-section">Projects</a></li>
+    <li><a href="#experience-section">Experience</a></li>
+    <li><a href="#education-section">Education</a></li>
+    <li><a href="#contact-section">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-bg-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-avatar-wrap">
+      <div class="avatar-ring2"></div>
+      <div class="avatar-ring"></div>
+      <div class="hero-avatar">👨‍💻</div>
+    </div>
+    <div class="hero-badge" id="hero-badge"></div>
+    <h1><span class="name-gradient" id="hero-name"></span></h1>
+    <div class="hero-typed-wrap">
+      <span id="typed-text"></span><span class="typed-cursor"></span>
+    </div>
+    <p class="hero-about" id="hero-about"></p>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="#projects-section">View Projects</a>
+      <a class="btn btn-outline" href="#contact-section">Contact Me</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-dot"></div>
+    <span>Scroll down</span>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<div class="section-wrap" id="skills-section">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// what I know</div>
+      <h2 class="section-title">Skills & Technologies</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid" id="skills-grid"></div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="section-wrap" id="projects-section">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// what I built</div>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-grid" id="projects-grid"></div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="section-wrap" id="experience-section">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// where I worked</div>
+      <h2 class="section-title">Experience</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline" id="experience-list"></div>
+  </div>
+</div>
+
+<!-- EDUCATION -->
+<div class="section-wrap" id="education-section">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">// where I studied</div>
+      <h2 class="section-title">Education</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline" id="education-list"></div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="section-wrap" id="contact-section">
+  <div class="section-inner">
+    <div class="section-header reveal" id="contact-section">
+      <div class="section-tag">// let's connect</div>
+      <h2 class="section-title">Get In Touch</h2>
+      <div class="section-line"></div>
+    </div>
+    <p class="contact-subtitle reveal" id="contact-sub"></p>
+    <div class="contact-cards" id="contact-cards"></div>
+  </div>
+</div>
+
+<footer><span id="footer-text"></span></footer>
+
+<script src="data.js"></script>
+<script>
+const d = portfolioData;
+
+/* ── PARTICLES & SKILL ICONS ── */
+(function () {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], skillParticles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  // Regular particles
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: rand(0, W),
+      y: rand(0, H),
+      r: rand(0.5, 2),
+      dx: rand(-0.3, 0.3),
+      dy: rand(-0.3, 0.3),
+      alpha: rand(0.1, 0.5),
+    });
+  }
+
+  // Floating skill icons from data.js.skills
+  const d = portfolioData;
+  for (let i = 0; i < 12; i++) {
+    const skill = d.skills[Math.floor(rand(0, d.skills.length))];
+    skillParticles.push({
+      x: rand(50, W - 50),
+      y: rand(50, H - 50),
+      dx: rand(-0.8, 0.8),
+      dy: rand(-0.8, 0.8),
+      scale: rand(1.0, 1.8),
+      rot: rand(0, Math.PI * 2),
+      dRot: rand(-0.02, 0.02),
+      alpha: rand(0.6, 0.9),
+      icon: skill.icon,
+      name: skill.name,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw regular particles
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(124,111,255,${p.alpha})`;
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > W) p.dx *= -1;
+      if (p.y < 0 || p.y > H) p.dy *= -1;
+    });
+
+    // Draw skill particles with glow and rotation
+    ctx.shadowColor = 'rgba(124,111,255,0.6)';
+    ctx.shadowBlur = 12;
+    skillParticles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(p.scale, p.scale);
+      ctx.font = 'bold 28px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const gradient = ctx.createLinearGradient(-15, -15, 15, 15);
+      gradient.addColorStop(0, '#7c6fff');
+      gradient.addColorStop(0.5, '#ff6b9d');
+      gradient.addColorStop(1, '#00d4ff');
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = gradient;
+      ctx.globalAlpha = p.alpha;
+      ctx.fillText(p.icon, 0, 3);
+      ctx.restore();
+
+      // Update skill particle
+      p.x += p.dx; p.y += p.dy; p.rot += p.dRot;
+      if (p.x < 40 || p.x > W - 40) p.dx *= -1;
+      if (p.y < 40 || p.y > H - 40) p.dy *= -1;
+      // Gentle float adjustment
+      p.dx += (Math.sin(Date.now() * 0.001 + p.x * 0.01) * 0.02);
+      p.dy += (Math.cos(Date.now() * 0.0015 + p.y * 0.01) * 0.02);
+    });
+    ctx.shadowBlur = 0;
+
+    // Connecting lines (only between regular particles for subtlety)
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(124,111,255,${0.08 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+/* ── NAV LOGO ── */
+document.getElementById('nav-logo').textContent = d.name.split(' ')[0];
+
+/* ── HERO ── */
+document.getElementById('hero-badge').textContent = '< Available for opportunities />';
+document.getElementById('hero-name').textContent = d.name;
+document.getElementById('hero-about').textContent = d.about;
+
+/* ── TYPING ANIMATION ── */
+const typedLines = ['Software Developer', 'Full Stack Web Dev', 'Flutter & Android Dev', 'React & Angular Dev'];
+let lineIdx = 0, charIdx = 0, deleting = false;
+const typedEl = document.getElementById('typed-text');
+
+function typeLoop() {
+  const current = typedLines[lineIdx];
+  if (!deleting) {
+    typedEl.textContent = current.slice(0, ++charIdx);
+    if (charIdx === current.length) { deleting = true; setTimeout(typeLoop, 1800); return; }
+  } else {
+    typedEl.textContent = current.slice(0, --charIdx);
+    if (charIdx === 0) { deleting = false; lineIdx = (lineIdx + 1) % typedLines.length; }
+  }
+  setTimeout(typeLoop, deleting ? 50 : 90);
+}
+typeLoop();
+
+/* ── SKILLS ── */
+const skillsGrid = document.getElementById('skills-grid');
+d.skills.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'skill-chip reveal';
+  el.style.transitionDelay = `${i * 0.05}s`;
+  el.innerHTML = `<span>${s.icon}</span>${s.name}`;
+  skillsGrid.appendChild(el);
+});
+
+/* ── PROJECT ICONS MAP ── */
+const iconMap = {
+  'Chess Game': '♟️', 'E-Commerce': '🛒', 'StoreLink': '🔗',
+  'Store Link Web': '🌐', 'Angular': '🅰️', 'Flutter': '💙',
+  'TrainX': '🏋️', 'ID Card': '🪪', 'GASCR': '🏛️',
+  'Intern': '📊', 'Xerox': '🖨️', 'TESM': '📋',
+};
+function getIcon(name) {
+  for (const [k, v] of Object.entries(iconMap)) if (name.includes(k)) return v;
+  return '💻';
+}
+
+/* ── PROJECTS ── */
+const projectsGrid = document.getElementById('projects-grid');
+d.projects.forEach((p, i) => {
+  const tags = p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
+  const links = [
+    p.github ? `<a href="${p.github}" target="_blank">⭐ GitHub</a>` : '',
+    p.demo   ? `<a href="${p.demo}"   target="_blank">🚀 Live</a>`   : '',
+  ].join('');
+  const card = document.createElement('div');
+  card.className = 'project-card reveal';
+  card.style.transitionDelay = `${(i % 3) * 0.1}s`;
+  card.innerHTML = `
+    <div class="project-icon">${getIcon(p.name)}</div>
+    <h3>${p.name}</h3>
+    <p>${p.description}</p>
+    <div class="tech-tags">${tags}</div>
+    <div class="project-links">${links}</div>`;
+  projectsGrid.appendChild(card);
+
+  // mouse-tracking glow
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+});
+
+/* ── EXPERIENCE ── */
+const expList = document.getElementById('experience-list');
+d.experience.forEach(e => {
+  const points = e.points.map(pt => `<li>${pt}</li>`).join('');
+  const item = document.createElement('div');
+  item.className = 'timeline-item reveal-left';
+  item.innerHTML = `
+    <h3>${e.role}</h3>
+    <p class="company">${e.company}</p>
+    <p class="duration">📅 ${e.duration}</p>
+    <ul>${points}</ul>`;
+  expList.appendChild(item);
+});
+
+/* ── EDUCATION ── */
+const eduList = document.getElementById('education-list');
+d.education.forEach(e => {
+  const item = document.createElement('div');
+  item.className = 'timeline-item reveal-left';
+  item.innerHTML = `
+    <h3>${e.degree}</h3>
+    <p class="company">${e.institution}</p>
+    <p class="duration">🎓 ${e.year}</p>`;
+  eduList.appendChild(item);
+});
+
+/* ── CONTACT ── */
+document.getElementById('contact-sub').textContent =
+  "Feel free to reach out for collaborations, opportunities, or just a friendly hello!";
+
+const contactCards = document.getElementById('contact-cards');
+[
+  { label: d.email,    icon: '📧', href: `mailto:${d.email}` },
+  { label: d.phone,    icon: '📞', href: `tel:${d.phone}` },
+  { label: 'GitHub',   icon: '🐙', href: d.github },
+  { label: 'LinkedIn', icon: '💼', href: d.linkedin },
+  { label: d.location, icon: '📍', href: '#' },
+].forEach((c, i) => {
+  const a = document.createElement('a');
+  a.className = 'contact-card reveal';
+  a.style.transitionDelay = `${i * 0.08}s`;
+  a.href = c.href;
+  a.target = '_blank';
+  a.innerHTML = `<div class="contact-icon">${c.icon}</div>${c.label}`;
+  contactCards.appendChild(a);
+});
+
+/* ── FOOTER ── */
+document.getElementById('footer-text').innerHTML =
+  `© ${new Date().getFullYear()} ${d.name} — Built with <span class="footer-heart">♥</span>`;
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right')
+  .forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
